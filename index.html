@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b16">
+  <title>Status Uploader — Vercel Edition</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark">W</div>
+      <div class="brand-copy"><b>STATUS<span>UPLOADER</span></b><small>VERCEL SERVERLESS EDITION</small></div>
+      <div class="top-tag"><i></i> BAILEYS WA</div>
+    </header>
+
+    <section id="loginView" class="panel login-panel">
+      <div class="eyebrow">SECURE ACCESS</div>
+      <h1>Masuk ke <em>Dashboard.</em></h1>
+      <p class="muted">Masukkan password dashboard (sesuai Environment Variable <code>DASHBOARD_PASSWORD</code> di Vercel).</p>
+      <form id="loginForm">
+        <label>Password dashboard</label>
+        <input id="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+        <button class="btn primary full" type="submit">Masuk dashboard <b>→</b></button>
+      </form>
+      <div id="loginError" class="error"></div>
+    </section>
+
+    <div id="appView" hidden>
+      <section class="hero">
+        <div><div class="eyebrow">YOUR WHATSAPP · YOUR CONTROL</div><h1>Share your <em>moment.</em></h1><p class="muted">Kirim foto, video, atau teks langsung ke Status WhatsApp.</p></div>
+        <div class="hero-orb"><span>WA</span></div>
+      </section>
+
+      <section class="panel connection">
+        <div class="section-head"><div><div class="eyebrow">01 / CONNECTION</div><h2>Koneksi WhatsApp</h2></div><span id="statePill" class="pill offline">● Terputus</span></div>
+        <div id="connectedBox" hidden class="connected-box">
+          <div class="check-icon">✓</div><div><b>WhatsApp terhubung</b><small id="connectedSince">Siap mengirim status</small></div>
+          <button id="logoutBtn" class="btn danger small">Putuskan</button>
+        </div>
+        <div id="pairBox">
+          <p class="muted small-text">Hubungkan akun menggunakan pairing code. Masukkan nomor dengan kode negara, tanpa tanda +.</p>
+          <form id="pairForm" class="pair-form">
+            <div class="field"><label>Nomor WhatsApp</label><input id="phone" inputmode="numeric" placeholder="628123456789" required></div>
+            <button class="btn primary" type="submit">Buat pairing code <b>↗</b></button>
+          </form>
+          <div id="pairResult" class="pair-result" hidden><small>MASUKKAN KODE INI DI WHATSAPP</small><strong id="pairCode">----</strong><p>WhatsApp → Perangkat tertaut → Tautkan perangkat → Tautkan dengan nomor telepon.</p></div>
+        </div>
+        <div id="connectionError" class="error"></div>
+      </section>
+
+      <section class="panel uploader">
+        <div class="section-head"><div><div class="eyebrow">02 / CREATE STATUS</div><h2>Upload status</h2></div><span class="step">MEDIA / TEKS</span></div>
+        <form id="statusForm">
+          <label class="dropzone" for="media">
+            <input id="media" type="file" accept="image/*,video/*" hidden>
+            <div id="dropContent"><div class="upload-icon">＋</div><b>Pilih foto atau video (opsional jika status teks)</b><span>Ketuk untuk memilih file dari perangkat</span><small>Maksimal 4 MB (batas Vercel Serverless)</small></div>
+            <div id="previewWrap" hidden><img id="imagePreview" alt="Preview media"><video id="videoPreview" controls playsinline></video><b id="fileName"></b><span class="change-file">Ganti media</span></div>
+          </label>
+          <label class="caption-label" for="caption">Caption / Teks status <span>WAJIB JIKA TANPA MEDIA</span></label>
+          <textarea id="caption" maxlength="700" rows="3" placeholder="Tulis caption atau status teks kamu di sini..."></textarea>
+          <div class="form-foot"><small id="charCount">0 / 700</small><button id="sendBtn" class="btn primary" type="submit" disabled>Kirim ke Status <b>↗</b></button></div>
+          <div id="uploadMessage" class="message"></div>
+        </form>
+      </section>
+
+      <section class="panel history">
+        <div class="section-head"><div><div class="eyebrow">03 / ACTIVITY</div><h2>Riwayat pengiriman</h2></div><span class="step">SESI INI</span></div>
+        <div id="historyList" class="history-list"><div class="empty">Belum ada status yang dikirim.</div></div>
+      </section>
+      <footer>STATUS UPLOADER <span>·</span> VERCEL EDITION</footer>
+    </div>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
