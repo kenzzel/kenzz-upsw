@@ -4,7 +4,6 @@ const path = require("path");
 
 const AUTH_DIR = path.join(os.tmpdir(), "wa_auth_v2");
 
-// Simpan state di globalThis agar bertahan selama container warm di Vercel
 if (!globalThis.__waStore) {
   globalThis.__waStore = {
     sock: null,
@@ -43,7 +42,8 @@ async function getBaileys() {
     makeWASocket: mod.default?.default || mod.default || mod.makeWASocket,
     useMultiFileAuthState: mod.useMultiFileAuthState || mod.default?.useMultiFileAuthState,
     DisconnectReason: mod.DisconnectReason || mod.default?.DisconnectReason,
-    fetchLatestBaileysVersion: mod.fetchLatestBaileysVersion || mod.default?.fetchLatestBaileysVersion
+    fetchLatestBaileysVersion: mod.fetchLatestBaileysVersion || mod.default?.fetchLatestBaileysVersion,
+    Browsers: mod.Browsers || mod.default?.Browsers
   };
 }
 
@@ -68,7 +68,12 @@ async function connectAndPair(phoneDigits = "") {
     store.sock = null;
   }
 
+  // Bersihkan sesi lama yang gagal agar pairing baru bersih
+  if (phoneDigits) {
+    try { fs.rmSync(AUTH_DIR, { recursive: true, force: true }); } catch {}
+  }
   ensureAuthDir();
+
   store.connecting = true;
   store.state = "connecting";
   store.lastError = "";
@@ -78,7 +83,8 @@ async function connectAndPair(phoneDigits = "") {
     makeWASocket,
     useMultiFileAuthState,
     DisconnectReason,
-    fetchLatestBaileysVersion
+    fetchLatestBaileysVersion,
+    Browsers
   } = await getBaileys();
 
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
@@ -95,9 +101,10 @@ async function connectAndPair(phoneDigits = "") {
     auth: state,
     logger: silentLogger,
     printQRInTerminal: false,
-    browser: ["Status Uploader", "Chrome", "1.0.0"],
+    browser: Browsers ? Browsers.macOS("Chrome") : ["Mac OS", "Chrome", "121.0.0"],
     markOnlineOnConnect: false,
-    syncFullHistory: false
+    syncFullHistory: false,
+    connectTimeoutMs: 25000
   });
 
   store.sock = sock;
@@ -145,6 +152,7 @@ async function connectAndPair(phoneDigits = "") {
       }, 100);
     });
 
+    await new Promise((r) => setTimeout(r, 1500));
     const rawCode = await sock.requestPairingCode(phoneDigits);
     store.pairingCode = String(rawCode).match(/.{1,4}/g)?.join("-") || String(rawCode);
   }
