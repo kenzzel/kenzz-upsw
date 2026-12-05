@@ -14,10 +14,12 @@ module.exports = async (req, res) => {
     }
 
     await connectAndPair(digits);
-    return res.status(200).json({
+
+    // Kirim pairing code segera, dan tahan proses sementara di latar belakang jika didukung
+    res.status(200).json({
       ok: true,
       pairingCode: store.pairingCode,
-      message: "Masukkan kode ini di WhatsApp > Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon."
+      message: "Segera masukkan kode ini di WhatsApp dalam 15 detik."
     });
   } catch (err) {
     store.connecting = false;
